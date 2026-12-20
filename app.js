@@ -211,7 +211,9 @@
           marker.textContent = direction[1];
           tile.append(marker);
         }
-        tile.addEventListener('click', () => moveTile(index));
+         tile.addEventListener('click', () => {
+          if (!moveTile(index)) window.PuzzleAudio?.play('tap');
+        });
       } else {
         tile.setAttribute('aria-label', 'Ô trống');
       }
@@ -297,6 +299,7 @@
 
     const movedTile = state[index];
     [state[index], state[blank]] = [state[blank], state[index]];
+      window.PuzzleAudio?.play('slide');
     steps++;
     if (!hasStarted) {
       hasStarted = true;
@@ -307,6 +310,7 @@
     updateStats();
     renderBoard();
     checkForWin(false);
+    return true;
   }
 
   function isWinningState(current) {
@@ -317,6 +321,7 @@
 
   function checkForWin(solvedByComputer) {
     if (!isWinningState(state)) return false;
+    window.PuzzleAudio?.play('win');
     isFinished = true;
     stopTimer();
     renderBoard();
@@ -536,6 +541,7 @@
       for (let index = 1; index < path.length; index++) {
         await new Promise((resolve) => window.setTimeout(resolve, 200));
         state = path[index].slice();
+        window.PuzzleAudio?.play('slide');
         steps++;
         updateStats();
         renderBoard();
