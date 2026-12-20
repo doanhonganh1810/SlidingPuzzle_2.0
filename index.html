@@ -8,6 +8,7 @@
     <title>Xếp ô — Sliding Puzzle</title>
     <link rel="stylesheet" href="styles.css" />
     <script src="solver.js" defer></script>
+    <script src="audio.js" defer></script>
     <script src="app.js" defer></script>
   </head>
   <body>
@@ -18,6 +19,9 @@
           <span>XẾP Ô<span class="brand-subtitle">SLIDING PUZZLE</span></span>
         </a>
         <div class="topbar-actions">
+           <button class="guide-nav sound-toggle" id="soundToggle" type="button" aria-pressed="true" aria-label="Tắt âm thanh">
+            <span id="soundIcon" aria-hidden="true">🔊</span><span id="soundLabel">Âm thanh</span>
+          </button>
           <button class="guide-nav" id="showGuide" type="button">Vào trò chơi</button>
           <div class="topbar-note"><span class="live-dot"></span> Trò chơi xếp hình cổ điển</div>
         </div>
