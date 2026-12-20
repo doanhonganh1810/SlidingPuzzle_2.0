@@ -53,6 +53,9 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid
 .topbar-actions { display: flex; align-items: center; gap: 18px; }
 .guide-nav { min-height: 34px; padding: 0 12px; border: 1px solid rgba(230,190,137,.35); border-radius: 8px; color: #f1ddc3; background: rgba(255,255,255,.05); cursor: pointer; font-size: 10px; font-weight: 700; }
 .guide-nav:hover { background: rgba(255,255,255,.11); }
+.sound-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.sound-toggle [aria-hidden="true"] { font-size: 15px; line-height: 1; }
+.sound-toggle[aria-pressed="false"] { color: #bfb0a0; border-color: rgba(230,190,137,.16); }
 .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #b1c994; box-shadow: 0 0 0 4px rgba(177,201,148,.12); }
 
 .page-content { max-width: 1320px; margin: 0 auto; padding: 34px 30px 22px; }
