@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#211a15" />
+    <meta name="description" content="Trò chơi xếp ô trượt bằng số hoặc ảnh, có gợi ý BFS, DFS và A*." />
+    <title>Xếp ô — Sliding Puzzle</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="solver.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Xếp ô, về đầu trang">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+          <span>XẾP Ô<span class="brand-subtitle">SLIDING PUZZLE</span></span>
+        </a>
+        <div class="topbar-actions">
+          <button class="guide-nav" id="showGuide" type="button">Vào trò chơi</button>
+          <div class="topbar-note"><span class="live-dot"></span> Trò chơi xếp hình cổ điển</div>
+        </div>
+      </header>
+
+      <main class="guide-page" id="guidePage" aria-labelledby="guide-title">
+        <section class="guide-hero">
+          <div>
+            <p class="eyebrow">HƯỚNG DẪN NHANH</p>
+            <h1 id="guide-title">Cách giải trò chơi xếp ô 3×3</h1>
+            <p class="guide-lead">Trượt tám ô số vào đúng thứ tự bằng cách đưa ô cạnh khoảng trống vào chỗ trống.</p>
+          </div>
+          <div class="guide-goal-card" aria-label="Bố cục đích: các số từ 1 đến 8 và ô trống ở góc dưới bên phải">
+            <span>BỐ CỤC ĐÍCH</span>
+            <div class="guide-goal-board" aria-hidden="true">
+              <i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i class="is-empty"></i>
+            </div>
+            <small>Ô trống ở góc dưới bên phải</small>
+          </div>
+        </section>
+
+        <div class="guide-content">
+          <section class="guide-card guide-rules">
+            <div class="guide-card-title"><span class="guide-number">01</span><div><p class="eyebrow">LUẬT DI CHUYỂN</p><h2>Nắm quy tắc trước</h2></div></div>
+            <p>Chỉ được trượt một ô số nằm sát ô trống theo chiều ngang hoặc dọc. Không thể đi chéo hay nhấc ô ra khỏi bàn.</p>
+            <div class="guide-tip"><strong>Mẹo:</strong> Hãy nhìn ô trống trước mỗi lượt. Nó là lối đi để đưa các số đến vị trí cần thiết.</div>
+          </section>
+
+          <section class="guide-card guide-parity">
+            <div class="guide-card-title"><span class="guide-number">02</span><div><p class="eyebrow">BÀN 3×3</p><h2>Trạng thái có giải được</h2></div></div>
+            <p>Với bàn 3×3, bỏ qua ô trống rồi đếm các cặp số đứng ngược thứ tự (nghịch thế). Bàn cờ giải được khi số nghịch thế là chẵn.</p>
+            <p class="guide-muted">Game tự tạo bàn cờ giải được. Quy tắc chẵn lẻ này chỉ áp dụng cho bàn có chiều rộng lẻ như 3×3.</p>
+          </section>
+
+          <section class="guide-card guide-plan">
+            <div class="guide-card-title"><span class="guide-number">03</span><div><p class="eyebrow">CÁCH SẮP XẾP</p><h2>Giải lần lượt theo từng hàng</h2></div></div>
+            <div class="guide-steps">
+              <article><span>1</span><h3>Hàng trên</h3><p>Đưa các số 1, 2, 3 về đúng thứ tự từ trái sang phải.</p></article>
+              <article><span>2</span><h3>Hàng giữa</h3><p>Tiếp tục xếp các số 4, 5, 6. Dùng ô trống để luồn số vào vị trí.</p></article>
+              <article><span>3</span><h3>Hàng cuối</h3><p>Đưa số 7, số 8 về đúng chỗ và để ô trống ở góc dưới bên phải.</p></article>
+            </div>
+            <div class="guide-tip"><strong>Đừng vội khóa hàng đã xếp:</strong> đôi khi cần đưa ô trống đi vòng quanh để xoay các ô cuối mà không làm đảo thứ tự.</div>
+          </section>
+
+          <section class="guide-card guide-hints">
+            <div class="guide-card-title"><span class="guide-number">04</span><div><p class="eyebrow">GỢI Ý TỰ ĐỘNG</p><h2>Dùng BFS, DFS hoặc A*</h2></div></div>
+            <ul class="guide-list">
+              <li><strong>BFS:</strong> tìm đường có ít lượt nhất.</li>
+              <li><strong>DFS:</strong> đi sâu theo một nhánh; lời giải có thể dài hơn.</li>
+              <li><strong>A*:</strong> ưu tiên nước đi giảm tổng khoảng cách hàng và cột của các số tới đích (Manhattan).</li>
+            </ul>
+              <p>Nhấn Gợi ý rồi chọn thuật toán để làm sáng ô cần bấm tiếp. Kết quả xuất hiện dưới bàn. Chọn thuật toán khác để đổi gợi ý hoặc nhấn nút cho máy tự giải. Gợi ý dùng được ở bàn 3×3.</p>
+          </section>
+
+          <section class="guide-card guide-controls">
+            <div class="guide-card-title"><span class="guide-number">05</span><div><p class="eyebrow">ĐIỀU KHIỂN</p><h2>Các chức năng trong game</h2></div></div>
+            <ul class="guide-list">
+              <li>Chọn bàn số hoặc chơi bằng ảnh tải lên / ảnh mẫu.</li>
+              <li>Chọn kích thước từ 3×3 đến 9×9.</li>
+              <li>Bấm ô cạnh ô trống hoặc dùng phím mũi tên.</li>
+              <li>Theo dõi thời gian, số bước và kỷ lục trong mục thành tích.</li>
+            </ul>
+          </section>
+        </div>
+
+        <div class="guide-footer">
+          <p>Sẵn sàng thử sức? Bắt đầu bằng bàn 3×3, rồi tăng kích thước khi đã quen.</p>
+          <button class="button button-primary guide-start" id="startGame" type="button">Vào trò chơi <span aria-hidden="true">→</span></button>
+        </div>
+      </main>
+
+      <main class="page-content" id="gamePage" aria-labelledby="page-title" hidden>
+        <section class="intro" aria-labelledby="page-title">
+          <div>
+            <p class="eyebrow">THỬ THÁCH TƯ DUY</p>
+            <h1 id="page-title">Xếp đúng từng ô.</h1>
+            <p class="intro-copy">Trượt các ô về đúng thứ tự. Chọn số hoặc tự tải ảnh của bạn lên.</p>
+          </div>
+          <div class="goal-chip"><span class="goal-mini" aria-hidden="true"><i>1</i><i>2</i><i>3</i><i></i></span><span>Ô trống ở góc dưới bên phải</span></div>
+        </section>
+
+        <div class="game-layout">
+          <section class="play-card" aria-label="Bàn chơi">
+            <div class="board-heading">
+              <div>
+                <p class="eyebrow">BÀN CHƠI</p>
+                <h2 id="boardTitle">Sắp xếp các con số</h2>
+              </div>
+              <span class="mode-badge" id="modeBadge">CHẾ ĐỘ SỐ</span>
+            </div>
+
+            <div class="play-toolbar">
+              <div class="board-size-control">
+                <label for="boardSize">Kích thước bàn cờ</label>
+                <div class="select-wrap"><select id="boardSize" aria-label="Kích thước bàn cờ"></select></div>
+              </div>
+              <div class="stats-row" aria-label="Thống kê ván chơi">
+                <div class="stat-box"><span class="stat-icon" aria-hidden="true">↗</span><span class="stat-label">SỐ BƯỚC</span><strong id="stepCount">0</strong></div>
+                <div class="stat-box"><span class="stat-icon clock-icon" aria-hidden="true">◷</span><span class="stat-label">THỜI GIAN</span><strong id="timeDisplay">00:00</strong></div>
+              </div>
+              <div class="new-game-row">
+                <button class="button button-primary new-game" id="newGame" type="button" aria-label="Xáo lại bàn cờ"><span aria-hidden="true">↻</span><span class="toolbar-label">Xáo lại bàn cờ</span><span class="toolbar-short">Xáo</span></button>
+                <button class="button button-abandon" id="abandonGame" type="button" aria-label="Bỏ cuộc"><span class="toolbar-label">Bỏ cuộc</span><span class="toolbar-short" aria-hidden="true">×</span></button>
+              </div>
+            </div>
+
+            <div class="board-stage">
+              <div class="board-frame">
+                <div id="gameBoard" class="game-board" role="group" aria-label="Bàn cờ xếp ô"></div>
+              </div>
+            </div>
+            <div class="board-footnote"><span class="keyboard-hint">⌨</span> Có thể bấm ô cạnh khoảng trống hoặc dùng phím mũi tên.</div>
+
+            <div class="status-box" id="statusBox" role="status" aria-live="polite">
+              <span class="status-icon" aria-hidden="true">✦</span>
+              <span id="statusText">Chọn một ô nằm cạnh khoảng trống để bắt đầu.</span>
+            </div>
+
+            <section class="board-hints" aria-label="Gợi ý giải thuật">
+              <button class="button hint-toggle" id="hintToggle" type="button" aria-expanded="false" aria-controls="hintOptions"><span aria-hidden="true">✧</span> Gợi ý <span class="hint-chevron" aria-hidden="true">⌄</span></button>
+              <div class="hint-options" id="hintOptions" hidden>
+                <p>Chọn thuật toán để tìm đường đi</p>
+                <p class="hint-availability" id="hintAvailability" hidden>Gợi ý thuật toán chỉ hỗ trợ bàn 3×3. Hãy đổi kích thước bàn để sử dụng.</p>
+                <div class="solver-buttons">
+                  <button class="button solver-button" data-solver="BFS" type="button"><span class="solver-symbol">B</span><span><strong>BFS</strong><small>Đường ít bước nhất</small></span></button>
+                  <button class="button solver-button" data-solver="DFS" type="button"><span class="solver-symbol">D</span><span><strong>DFS</strong><small>Tìm sâu theo từng nhánh</small></span></button>
+                  <button class="button solver-button" data-solver="ASTAR" type="button"><span class="solver-symbol">A*</span><span><strong>A*</strong><small>Ưu tiên đường gần đích</small></span></button>
+                </div>
+              </div>
+              <div class="hint-panel" id="hintPanel" aria-live="polite">
+                <span class="hint-bulb" aria-hidden="true">✧</span>
+                <div class="hint-content"><strong id="hintTitle">Đường gợi ý</strong><p id="hintText">Chọn Gợi ý để xem các thuật toán. Ô phát sáng là ô cần bấm tiếp theo.</p></div>
+              </div>
+              <button class="button button-secondary run-hint" id="runHint" type="button" hidden>Cho máy tự giải</button>
+            </section>
+          </section>
+
+          <aside class="side-column" aria-label="Điều khiển và thống kê">
+            <section class="control-card">
+              <div class="section-heading">
+                <div><p class="eyebrow">TÙY CHỈNH</p><h2>Ván chơi</h2></div>
+              </div>
+
+              <div class="mode-switch" role="tablist" aria-label="Chọn chế độ chơi">
+                <button class="mode-button is-active" id="numberMode" type="button" role="tab" aria-selected="true" data-mode="numbers"><span aria-hidden="true">▦</span> Chơi với số</button>
+                <button class="mode-button" id="imageMode" type="button" role="tab" aria-selected="false" data-mode="image"><span aria-hidden="true">▧</span> Chơi với ảnh</button>
+              </div>
+
+              <div class="image-picker-row" id="imagePickerRow" hidden>
+                <button class="button button-secondary button-full" id="chooseImage" type="button">Tải ảnh từ thiết bị</button>
+                <input id="imageInput" type="file" accept="image/*" hidden />
+                <p class="micro-copy">Ảnh chỉ được dùng trong trình duyệt này.</p>
+                <div class="sample-picker">
+                  <p class="sample-picker-title">Hoặc chọn ảnh mẫu</p>
+                  <div class="sample-gallery" id="sampleGallery" role="group" aria-label="Chọn ảnh mẫu">
+                    <button class="sample-image-button" type="button" data-sample-image="img/anhmau1.jpg" data-sample-name="Ảnh mẫu 1" aria-pressed="false">
+                      <img src="img/anhmau1.jpg" alt="" loading="lazy" />
+                      <span>Ảnh mẫu 1</span>
+                    </button>
+                    <button class="sample-image-button" type="button" data-sample-image="img/anhmau2.jpg" data-sample-name="Ảnh mẫu 2" aria-pressed="false">
+                      <img src="img/anhmau2.jpg" alt="" loading="lazy" />
+                      <span>Ảnh mẫu 2</span>
+                    </button>
+                    <button class="sample-image-button" type="button" data-sample-image="img/anhmau3.jpg" data-sample-name="Ảnh mẫu 3" aria-pressed="false">
+                      <img src="img/anhmau3.jpg" alt="" loading="lazy" />
+                      <span>Ảnh mẫu 3</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+            </section>
+
+            <section class="preview-card" id="previewCard" hidden>
+              <div class="preview-heading"><div><p class="eyebrow">ẢNH MỤC TIÊU</p><h3>Hình hoàn chỉnh</h3></div><span aria-hidden="true">⌕</span></div>
+              <div class="preview-image-wrap"><img id="previewImage" alt="Ảnh mẫu hoàn chỉnh cho trò chơi" /></div>
+            </section>
+
+            <section class="record-card">
+              <div class="record-copy"><span class="record-icon" aria-hidden="true">✹</span><div><p class="eyebrow">THÀNH TÍCH</p><h3>Kỷ lục tốt nhất</h3><p id="bestScore">Chưa có kỷ lục</p></div></div>
+              <button class="button button-record" id="showRecords" type="button">Xem kỷ lục <span aria-hidden="true">↗</span></button>
+            </section>
+          </aside>
+        </div>
+        <footer class="page-footer"><span>Rèn luyện khả năng quan sát và tư duy.</span><span>Phiên chơi được lưu trên thiết bị của bạn.</span></footer>
+      </main>
+    </div>
+
+    <dialog id="recordsDialog" class="records-dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">LỊCH SỬ CHƠI</p><h2>Bảng kỷ lục</h2></div><button class="icon-button" id="closeRecords" type="button" aria-label="Đóng">×</button></div>
+      <div class="dialog-best"><span>🏆</span><div><small>KỶ LỤC ÍT BƯỚC NHẤT</small><strong id="dialogBest">Chưa có kỷ lục</strong></div></div>
+      <ol class="record-list" id="recordList"></ol>
+      <div class="dialog-actions"><button class="button button-quiet" id="clearRecords" type="button">Xóa lịch sử</button><button class="button button-primary" id="doneRecords" type="button">Đóng</button></div>
+    </dialog>
+
+    <dialog id="completionDialog" class="records-dialog completion-dialog" aria-labelledby="completionHeading">
+      <div class="dialog-heading"><div><p class="eyebrow">KẾT QUẢ VÁN CHƠI</p><h2 id="completionHeading">Hoàn Thành</h2></div><button class="icon-button" id="closeCompletion" type="button" aria-label="Đóng">×</button></div>
+      <div class="completion-message"><span class="completion-check" aria-hidden="true">✓</span><p id="completionMessage">Chúc mừng, bạn đã hoàn thành bàn cờ!</p></div>
+      <div class="completion-stats">
+        <div class="completion-stat"><small>SỐ BƯỚC VÁN NÀY</small><strong id="completionSteps">0 bước</strong></div>
+        <div class="completion-stat"><small>THỜI GIAN VÁN NÀY</small><strong id="completionTime">00:00</strong></div>
+        <div class="completion-stat"><small>KỶ LỤC ÍT BƯỚC</small><strong id="completionRecordSteps">Chưa có</strong></div>
+        <div class="completion-stat"><small>KỶ LỤC THỜI GIAN</small><strong id="completionRecordTime">Chưa có</strong></div>
+      </div>
+      <p class="completion-note" id="completionNote"></p>
+      <div class="dialog-actions"><button class="button button-quiet" id="closeCompletionFooter" type="button">Đóng</button><button class="button button-primary" id="completionNewGame" type="button">Chơi ván mới</button></div>
+    </dialog>
+  </body>
+</html>
